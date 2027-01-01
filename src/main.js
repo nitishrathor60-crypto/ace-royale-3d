@@ -134,6 +134,8 @@ const engine = new TennisEngine($('gameCanvas'), input, {
     $('serveMeterBox').classList.toggle('hidden', !h.isMyServe);
     if (h.isMyServe) {
       $('serveNeedle').style.left = `${Math.min(98, Math.max(0, h.serveMeter * 100))}%`;
+      const lbl = $('serveMeterBox').querySelector('.serve-label');
+      if (lbl) lbl.textContent = h.serveFaults > 0 ? '2ND SERVE — SPACE / K / L' : 'PRESS SPACE / K / L TO SERVE';
     }
   },
   onCall: showCall,
@@ -153,6 +155,14 @@ const engine = new TennisEngine($('gameCanvas'), input, {
     setTimeout(() => openMatchSummary(summary, rewardNote), 1200);
   },
 });
+
+const camModes = ['action', 'broadcast', 'high'];
+let camIdx = 0;
+$('btnCamMode').onclick = () => {
+  camIdx = (camIdx + 1) % camModes.length;
+  engine.setCameraMode(camModes[camIdx]);
+  showToast(`Camera: ${camModes[camIdx].toUpperCase()}`);
+};
 
 // Emotes bar
 const emoteBar = $('emoteBar');

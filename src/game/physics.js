@@ -164,6 +164,8 @@ export function positionPlayersForServe(state) {
   state.firstBouncePos = null;
   state.lastHitter = null;
   state.rallyCount = 0;
+  if (state.pointWinner !== null) state.serveFaults = 0;
+  state.ball.shotType = 'flat';
   state.shotClock = 25;
   state.phase = 'serve_ready';
   state.phaseTimer = 0;
