@@ -326,7 +326,16 @@ export class TennisEngine {
     }
   }
 
+  dismissHawkEye() {
+    this.hawkTimer = 0;
+    this.hawkGroup.visible = false;
+  }
+
   triggerHawkEye(callData = null) {
+    if (!callData && this.hawkTimer > 0) {
+      this.dismissHawkEye();
+      return;
+    }
     const call = callData || this.state.lastCall;
     if (!call || !call.pos) return;
     while (this.hawkGroup.children.length) {
@@ -554,6 +563,7 @@ export class TennisEngine {
     s.players[0].moveInputZ = mz;
     const shotObj1 = this.input.consumeShot();
     if (shotObj1) {
+      if (this.hawkTimer > 0) this.dismissHawkEye();
       const sType = shotObj1.type || shotObj1;
       const aimX = shotObj1.aimX !== null && shotObj1.aimX !== undefined ? shotObj1.aimX : mx;
       const aimZ = shotObj1.aimZ !== null && shotObj1.aimZ !== undefined ? shotObj1.aimZ : mz;
@@ -665,16 +675,16 @@ export class TennisEngine {
     const b = this.state.ball;
     const sign = this.mySide === 1 ? -1 : 1;
 
-    // Close behind-the-back Action Camera (Tennis 3D feel!) with full player visible head-to-toe
-    let camY = 4.65;
-    let camZDist = 19.6;
-    let followX = 0.52;
-    if (this.cameraMode === 'broadcast') { camY = 6.5; camZDist = 21.4; followX = 0.36; }
-    else if (this.cameraMode === 'high') { camY = 9.0; camZDist = 23.2; followX = 0.25; }
+    // Close behind-the-back Action Camera with full player visible head-to-shoes
+    let camY = 5.35;
+    let camZDist = 21.2;
+    let followX = 0.45;
+    if (this.cameraMode === 'broadcast') { camY = 6.7; camZDist = 22.4; followX = 0.34; }
+    else if (this.cameraMode === 'high') { camY = 9.2; camZDist = 24.0; followX = 0.25; }
 
     if (this.state.phase === 'serve_ready' && this.cameraMode === 'action') {
-      camY = 4.05;
-      camZDist = 18.8;
+      camY = 4.95;
+      camZDist = 20.6;
     }
 
     const targetX = clamp(pMe.x * followX + b.x * 0.14, -4.6, 4.6);
@@ -684,7 +694,7 @@ export class TennisEngine {
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 1.4);
 
     this.camera.position.lerp(new THREE.Vector3(targetX + shakeX, camY + shakeY, targetZ), Math.min(1, dt * 5.8));
-    this.camera.lookAt(clamp(b.x * 0.24 + pMe.x * 0.2, -3.2, 3.2), 0.92, -sign * 1.4);
+    this.camera.lookAt(clamp(b.x * 0.24 + pMe.x * 0.2, -3.2, 3.2), 0.78, -sign * 0.8);
   }
 
   startLoop() {

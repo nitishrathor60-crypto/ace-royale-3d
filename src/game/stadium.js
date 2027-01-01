@@ -183,15 +183,16 @@ export function buildStadium(scene, court, timeOfDay = 'day', quality = 'high', 
   const rxBase = 17.6;
   const rzBase = 23.6;
   const segs = 48;
+  // Curved stepped stadium bowl with crisp darker riser contrast so crowd never floats
   const concreteMat = track(new THREE.MeshStandardMaterial({
-    color: timeOfDay === 'night' ? '#1a2333' : '#323f52',
-    roughness: 0.88,
-    metalness: 0.08,
+    color: timeOfDay === 'night' ? '#0f172a' : '#1e293b',
+    roughness: 0.9,
+    metalness: 0.1,
   }));
   const seatDeckMat = track(new THREE.MeshStandardMaterial({
-    color: court.inColor,
-    roughness: 0.72,
-    metalness: 0.1,
+    color: timeOfDay === 'night' ? '#172554' : court.apronColor,
+    roughness: 0.78,
+    metalness: 0.08,
   }));
   const steelMat = track(new THREE.MeshStandardMaterial({
     color: '#cbd5e1',
@@ -199,32 +200,32 @@ export function buildStadium(scene, court, timeOfDay = 'day', quality = 'high', 
     roughness: 0.28,
   }));
   const glassMat = track(new THREE.MeshPhysicalMaterial({
-    color: timeOfDay === 'night' ? '#1e3a5f' : '#93c5fd',
-    roughness: 0.12,
-    metalness: 0.25,
+    color: timeOfDay === 'night' ? '#0ea5e9' : '#1e3a5f',
+    roughness: 0.14,
+    metalness: 0.35,
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.68,
   }));
 
-  // Curved LED perimeter ribbon around the court
+  // Sealed LED perimeter ribbon around the court (zero corner gaps!)
   const ledTex = track(createLedBoardTexture(court, court.name.toUpperCase()));
   const ledMat = track(new THREE.MeshBasicMaterial({ map: ledTex, side: THREE.DoubleSide }));
   const makeBackWall = (w, z, rotY) => {
-    const m = new THREE.Mesh(track(new THREE.PlaneGeometry(w, 1.35)), ledMat);
-    m.position.set(0, 0.68, z);
+    const m = new THREE.Mesh(track(new THREE.PlaneGeometry(w, 1.38)), ledMat);
+    m.position.set(0, 0.69, z);
     m.rotation.y = rotY;
     group.add(m);
   };
-  makeBackWall(28, -19.2, 0);
-  makeBackWall(28, 19.2, Math.PI);
+  makeBackWall(28.5, -19.2, 0);
+  makeBackWall(28.5, 19.2, Math.PI);
   const makeSideWall = (l, x, rotY) => {
-    const m = new THREE.Mesh(track(new THREE.PlaneGeometry(l, 1.35)), ledMat);
-    m.position.set(x, 0.68, 0);
+    const m = new THREE.Mesh(track(new THREE.PlaneGeometry(l, 1.38)), ledMat);
+    m.position.set(x, 0.69, 0);
     m.rotation.y = rotY;
     group.add(m);
   };
-  makeSideWall(38, -14.2, Math.PI / 2);
-  makeSideWall(38, 14.2, -Math.PI / 2);
+  makeSideWall(38.5, -14.2, Math.PI / 2);
+  makeSideWall(38.5, 14.2, -Math.PI / 2);
 
   // Curved stepped tiers forming an oval Grand Slam bowl
   const tiers = 7;
@@ -388,10 +389,10 @@ export function buildStadium(scene, court, timeOfDay = 'day', quality = 'high', 
     cooler.position.set(0.05, 0.22, -1.5);
     cooler.castShadow = true;
     bg.add(cooler);
-    // Racket bag leaning on bench
-    const bag = new THREE.Mesh(track(new THREE.CapsuleGeometry(0.16, 0.65, 4, 8)), track(new THREE.MeshStandardMaterial({ color: court.inColor, roughness: 0.6 })));
-    bag.position.set(0.28, 0.45, 0.55);
-    bag.rotation.z = -0.25;
+    // Racket bag leaning neatly beside the bench on the court apron
+    const bag = new THREE.Mesh(track(new THREE.BoxGeometry(0.32, 0.34, 0.78)), track(new THREE.MeshStandardMaterial({ color: court.inColor, roughness: 0.6 })));
+    bag.position.set(0.56, 0.17, 0.52);
+    bag.castShadow = true;
     bg.add(bag);
     // Parasol umbrella
     const pPole = new THREE.Mesh(track(new THREE.CylinderGeometry(0.035, 0.035, 2.4, 8)), steelMat);
