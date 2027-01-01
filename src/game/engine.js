@@ -534,14 +534,17 @@ export class TennisEngine {
 
     if (this.mode === 'online') {
       this.onlineNet?.sendInput(mx * flip, mz * flip);
-      const shot = this.input.consumeShot();
-      if (shot) {
+      const shotObj = this.input.consumeShot();
+      if (shotObj) {
+        const sType = shotObj.type || shotObj;
+        const aimX = shotObj.aimX !== null && shotObj.aimX !== undefined ? shotObj.aimX : mx * flip;
+        const aimZ = shotObj.aimZ !== null && shotObj.aimZ !== undefined ? shotObj.aimZ : mz * flip;
         if (s.phase === 'serve_ready' && s.server === this.mySide) {
           const q = 1 - Math.abs(this.serveMeter - 0.84) * 1.8;
-          this.onlineNet?.sendServe(clamp(q, 0.1, 1), mx * flip * 0.7);
+          this.onlineNet?.sendServe(clamp(q, 0.1, 1), aimX * 0.75);
           tennisAudio.playHit(0.95, 'flat');
         } else {
-          this.onlineNet?.sendShot(shot, mx * flip, mz * flip);
+          this.onlineNet?.sendShot(sType, aimX, aimZ);
         }
       }
       return;
@@ -549,18 +552,21 @@ export class TennisEngine {
 
     s.players[0].moveInputX = mx;
     s.players[0].moveInputZ = mz;
-    const shot1 = this.input.consumeShot();
-    if (shot1) {
+    const shotObj1 = this.input.consumeShot();
+    if (shotObj1) {
+      const sType = shotObj1.type || shotObj1;
+      const aimX = shotObj1.aimX !== null && shotObj1.aimX !== undefined ? shotObj1.aimX : mx;
+      const aimZ = shotObj1.aimZ !== null && shotObj1.aimZ !== undefined ? shotObj1.aimZ : mz;
       if (s.phase === 'serve_ready' && s.server === 0) {
         const q = 1 - Math.abs(this.serveMeter - 0.84) * 1.9;
-        const res = performServe(s, 0, clamp(q, 0.1, 1), mx * 0.85, shot1);
+        const res = performServe(s, 0, clamp(q, 0.1, 1), aimX * 0.85, sType);
         if (res) {
           this.aiCooldown = 0.9;
           this.handleSoundEvent('hit', { power: 0.98, shotType: res.perfect ? 'smash' : 'flat' });
           this.cb.onServe?.(res);
         }
       } else {
-        const hit = tryHitBall(s, 0, shot1, mx, mz);
+        const hit = tryHitBall(s, 0, sType, aimX, aimZ);
         if (hit) this.handleSoundEvent('hit', { power: 0.92, shotType: hit.shotType });
       }
     }

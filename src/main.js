@@ -87,16 +87,23 @@ function updateTopWallet() {
 }
 updateTopWallet();
 
-// Setup input & 3D engine
+// Setup input & 3D engine (Pure Slide & Swipe Controls — zero on-screen buttons!)
 const input = new InputController();
-input.bindTouchJoystick($('joyBase'), $('joyKnob'));
-
-document.querySelectorAll('.shot-btn').forEach((btn) => {
-  btn.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    input.queueShot(btn.dataset.shot);
-  });
+input.bindSwipeSurface(window, $('swipeTrail'), (shotLabel) => {
+  showToast(shotLabel, 650);
 });
+
+const btnLand = $('btnEnterLandscape');
+if (btnLand) {
+  btnLand.onclick = async () => {
+    try {
+      await document.documentElement.requestFullscreen?.();
+      await screen.orientation?.lock?.('landscape');
+    } catch {
+      showToast('Rotate your phone sideways for Landscape!');
+    }
+  };
+}
 
 const engine = new TennisEngine($('gameCanvas'), input, {
   onMatchStart: ({ mode, court, event }) => {

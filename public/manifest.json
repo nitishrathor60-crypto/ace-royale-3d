@@ -1,0 +1,9 @@
+{
+  "name": "Ace Royale 3D — Multiplayer Tennis",
+  "short_name": "Ace Royale 3D",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070d19",
+  "theme_color": "#070d19"
+}

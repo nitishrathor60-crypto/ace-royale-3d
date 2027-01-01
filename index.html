@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Ace Royale 3D — Multiplayer Tennis</title>
+    <meta name="theme-color" content="#070d19" />
+    <link rel="manifest" href="./manifest.json" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23d9f22b' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M12 20c10 8 10 16 0 24M52 20c-10 8-10 16 0 24' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -137,7 +139,10 @@
       <div id="emoteBar" class="emote-bar hidden"></div>
       <div id="emoteFloat" class="emote-float hidden"></div>
 
-      <!-- Desktop Key Hints -->
+      <!-- Swipe Trail Visual Ribbon (Mobile & Mouse Drag) -->
+      <canvas id="swipeTrail" class="swipe-trail"></canvas>
+
+      <!-- Desktop Key Hints / Touch Swipe Hint -->
       <div class="key-hints">
         <span><b>WASD</b> Move / Aim</span>
         <span><b>SPACE / J</b> Flat</span>
@@ -146,20 +151,20 @@
         <span><b>U</b> Lob</span>
         <span><b>I</b> Drop</span>
       </div>
-
-      <!-- Mobile Touch Controls -->
-      <div id="touchControls" class="touch-controls">
-        <div id="joyBase" class="joy-base">
-          <div id="joyKnob" class="joy-knob"></div>
-        </div>
-        <div class="shot-pad">
-          <button class="shot-btn s-flat" data-shot="flat">FLAT</button>
-          <button class="shot-btn s-top" data-shot="topspin">SPIN</button>
-          <button class="shot-btn s-slice" data-shot="slice">SLICE</button>
-          <button class="shot-btn s-lob" data-shot="lob">LOB</button>
-          <button class="shot-btn s-drop" data-shot="drop">DROP</button>
-        </div>
+      <div class="swipe-hint">
+        <span><b>LEFT SLIDE</b> Move</span>
+        <span><b>SWIPE UP</b> Power / Topspin</span>
+        <span><b>SIDE</b> Slice</span>
+        <span><b>DOWN</b> Drop</span>
       </div>
+    </div>
+
+    <!-- Landscape Mode Lock Prompt for Portrait Mobile -->
+    <div id="rotatePrompt" class="rotate-prompt">
+      <div class="rotate-icon">📱↻</div>
+      <h2>ROTATE TO LANDSCAPE</h2>
+      <p>Ace Royale 3D is built for full-screen widescreen landscape play with slide &amp; swipe controls.</p>
+      <button id="btnEnterLandscape" class="btn btn-gold btn-lg">PLAY FULLSCREEN LANDSCAPE</button>
     </div>
 
     <!-- Modal Container -->
