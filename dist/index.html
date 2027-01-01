@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Ace Royale 3D — Multiplayer Tennis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-CpxVISF3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CcI7BQ5c.css">
+  </head>
+  <body>
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Main Menu Overlay -->
+    <div id="menuOverlay" class="overlay">
+      <header class="top-bar">
+        <div class="brand">
+          <div class="brand-badge">AR</div>
+          <div>
+            <div class="brand-title">ACE ROYALE <span>3D</span></div>
+            <div class="brand-sub">WORLD TOUR & MULTIPLAYER</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div id="walletPill" class="pill">
+            <span class="coin-dot"></span><span id="coinCount">500</span>
+            <span class="divider"></span>
+            <span class="elo-lbl">ELO</span> <span id="eloCount">1200</span>
+          </div>
+          <button id="profileBtn" class="btn btn-glass">Ace Player</button>
+        </div>
+      </header>
+
+      <main class="menu-grid">
+        <section class="hero-card">
+          <div class="season-tag">LIVE 2027 GRAND SLAM SEASON</div>
+          <h1>FEEL EVERY<br /><span>SPIN, SLIDE &amp; ACE</span></h1>
+          <p class="hero-desc">
+            Step onto sunlit Melbourne blue, Paris golden-hour clay, London grass, and floodlit New York night courts. Challenge friends live online, climb the global ladder, and lift every Grand Slam trophy.
+          </p>
+
+          <div class="mode-buttons">
+            <button id="btnQuickPlay" class="btn btn-primary btn-lg">PLAY VS AI</button>
+            <button id="btnOnline" class="btn btn-gold btn-lg">ONLINE MULTIPLAYER</button>
+            <button id="btnEvents" class="btn btn-glass btn-lg">GRAND SLAM EVENTS</button>
+            <button id="btnLocal2P" class="btn btn-glass">LOCAL 2P</button>
+            <button id="btnTraining" class="btn btn-glass">TARGET DRILLS</button>
+          </div>
+        </section>
+
+        <aside class="quick-nav">
+          <button class="nav-tile" data-open="shop">
+            <span class="tile-kicker">PRO SHOP</span>
+            <span class="tile-title">Rackets &amp; Kits</span>
+            <span class="tile-sub">Power, spin &amp; court looks</span>
+          </button>
+          <button class="nav-tile" data-open="daily">
+            <span class="tile-kicker">CHALLENGES</span>
+            <span class="tile-title">Daily Rewards</span>
+            <span class="tile-sub">Earn bonus coins &amp; XP</span>
+          </button>
+          <button class="nav-tile" data-open="leaderboard">
+            <span class="tile-kicker">RANKINGS</span>
+            <span class="tile-title">Global Ladder</span>
+            <span class="tile-sub">Live ELO &amp; match history</span>
+          </button>
+          <button class="nav-tile" data-open="settings">
+            <span class="tile-kicker">OPTIONS</span>
+            <span class="tile-title">Stadium &amp; Audio</span>
+            <span class="tile-sub">Graphics, sound &amp; controls</span>
+          </button>
+        </aside>
+      </main>
+    </div>
+
+    <!-- In-Match Broadcast HUD -->
+    <div id="hudOverlay" class="hud hidden">
+      <div class="scoreboard">
+        <div class="sb-header">
+          <span id="hudTitle">MELBOURNE ARENA</span>
+          <span class="shot-clock" id="hudClock">25s</span>
+        </div>
+        <div class="sb-row">
+          <span class="srv-dot" id="srvDot0"></span>
+          <span class="sb-name" id="sbName0">YOU</span>
+          <span class="sb-stat" id="sbSets0">0</span>
+          <span class="sb-stat sb-games" id="sbGames0">0</span>
+          <span class="sb-pts" id="sbPts0">0</span>
+        </div>
+        <div class="sb-row">
+          <span class="srv-dot" id="srvDot1"></span>
+          <span class="sb-name" id="sbName1">OPPONENT</span>
+          <span class="sb-stat" id="sbSets1">0</span>
+          <span class="sb-stat sb-games" id="sbGames1">0</span>
+          <span class="sb-pts" id="sbPts1">0</span>
+        </div>
+        <div class="stamina-wrap">
+          <div class="stamina-bar"><div id="staminaFill" style="width:100%"></div></div>
+          <span id="hudRally">RALLY 0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="speedRadar" class="radar">
+          <div class="radar-val"><span id="radarKmh">0</span> <small>KM/H</small></div>
+          <div id="radarType" class="radar-type">READY</div>
+        </div>
+        <div id="trainingBadge" class="radar hidden">
+          <div class="radar-val"><span id="trainPts">0</span> <small>PTS</small></div>
+          <div class="radar-type">STREAK x<span id="trainStreak">0</span></div>
+        </div>
+        <div class="hud-btns">
+          <button id="btnHawkEye" class="btn btn-sm btn-glass" title="Replay last close line call">HAWK-EYE</button>
+          <button id="btnEmoteToggle" class="btn btn-sm btn-glass hidden">EMOTE</button>
+          <button id="btnExitMatch" class="btn btn-sm btn-danger">EXIT</button>
+        </div>
+      </div>
+
+      <!-- Callout Banner -->
+      <div id="callBanner" class="call-banner hidden">
+        <div id="callText">ACE!</div>
+        <div id="callSub">15 - Love</div>
+      </div>
+
+      <!-- Serve Power & Timing Meter -->
+      <div id="serveMeterBox" class="serve-meter hidden">
+        <div class="serve-label">PRESS SPACE / FLAT TO SERVE — HIT GOLD!</div>
+        <div class="serve-track">
+          <div class="serve-sweet"></div>
+          <div id="serveNeedle" class="serve-needle"></div>
+        </div>
+      </div>
+
+      <!-- Floating Emotes -->
+      <div id="emoteBar" class="emote-bar hidden"></div>
+      <div id="emoteFloat" class="emote-float hidden"></div>
+
+      <!-- Desktop Key Hints -->
+      <div class="key-hints">
+        <span><b>WASD</b> Move / Aim</span>
+        <span><b>SPACE / J</b> Flat</span>
+        <span><b>K</b> Topspin</span>
+        <span><b>L</b> Slice</span>
+        <span><b>U</b> Lob</span>
+        <span><b>I</b> Drop</span>
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div id="touchControls" class="touch-controls">
+        <div id="joyBase" class="joy-base">
+          <div id="joyKnob" class="joy-knob"></div>
+        </div>
+        <div class="shot-pad">
+          <button class="shot-btn s-flat" data-shot="flat">FLAT</button>
+          <button class="shot-btn s-top" data-shot="topspin">SPIN</button>
+          <button class="shot-btn s-slice" data-shot="slice">SLICE</button>
+          <button class="shot-btn s-lob" data-shot="lob">LOB</button>
+          <button class="shot-btn s-drop" data-shot="drop">DROP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modalBackdrop" class="modal-backdrop hidden">
+      <div class="modal-panel">
+        <div class="modal-head">
+          <h2 id="modalTitle">MODAL</h2>
+          <button id="modalClose" class="btn-icon">&times;</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+  </body>
+</html>

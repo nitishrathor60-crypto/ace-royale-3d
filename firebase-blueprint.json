@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "Player Profile",
+      "description": "Private server-managed player progression, coins, gear inventory, and completed events.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 64 },
+        "rating": { "type": "number" },
+        "coins": { "type": "number" },
+        "xp": { "type": "number" },
+        "wins": { "type": "number" },
+        "losses": { "type": "number" },
+        "titles": { "type": "number" },
+        "bestStreak": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "acesTotal": { "type": "number" },
+        "maxServeKmh": { "type": "number" },
+        "equippedRacket": { "type": "string", "maxLength": 40 },
+        "equippedOutfit": { "type": "string", "maxLength": 40 },
+        "equippedCap": { "type": "string", "maxLength": 40 },
+        "ownedRackets": { "type": "array" },
+        "ownedOutfits": { "type": "array" },
+        "ownedCaps": { "type": "array" },
+        "completedEvents": { "type": "array" },
+        "dailyClaims": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["uid", "displayName", "rating", "coins", "wins", "losses"]
+    },
+    "LeaderboardEntry": {
+      "title": "Leaderboard Entry",
+      "description": "Public non-PII ranking entry visible to signed-in players.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 64 },
+        "rating": { "type": "number" },
+        "wins": { "type": "number" },
+        "losses": { "type": "number" },
+        "titles": { "type": "number" },
+        "bestStreak": { "type": "number" },
+        "maxServeKmh": { "type": "number" },
+        "equippedRacket": { "type": "string", "maxLength": 40 },
+        "equippedOutfit": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["uid", "displayName", "rating", "wins", "losses"]
+    },
+    "MatchRecord": {
+      "title": "Match Record",
+      "description": "Server-verified record of a completed solo, event, or online multiplayer match.",
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "maxLength": 32 },
+        "eventId": { "type": "string", "maxLength": 40 },
+        "courtId": { "type": "string", "maxLength": 40 },
+        "formatId": { "type": "string", "maxLength": 32 },
+        "participants": { "type": "array" },
+        "p1Uid": { "type": "string", "maxLength": 128 },
+        "p2Uid": { "type": "string", "maxLength": 128 },
+        "p1Name": { "type": "string", "maxLength": 64 },
+        "p2Name": { "type": "string", "maxLength": 64 },
+        "scoreText": { "type": "string", "maxLength": 64 },
+        "winnerSide": { "type": "number" },
+        "stats": { "type": "object" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["mode", "courtId", "participants", "p1Uid", "winnerSide", "createdAt"]
+    },
+    "TournamentEvent": {
+      "title": "Tournament Event",
+      "description": "Season calendar Grand Slam and Masters event catalog record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 40 },
+        "tier": { "type": "string", "maxLength": 32 },
+        "surface": { "type": "string", "maxLength": 20 },
+        "courtId": { "type": "string", "maxLength": 40 },
+        "timeOfDay": { "type": "string", "maxLength": 20 },
+        "prizeCoins": { "type": "number" },
+        "xpReward": { "type": "number" },
+        "formatId": { "type": "string", "maxLength": 32 },
+        "difficulty": { "type": "string", "maxLength": 24 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "name", "surface", "courtId", "prizeCoins", "active"]
+    }
+  },
+  "firestore": {
+    "/profiles/{uid}": {
+      "schema": "PlayerProfile",
+      "description": "Private player wallet, inventory, progress, and stats (server-written)."
+    },
+    "/leaderboard/{uid}": {
+      "schema": "LeaderboardEntry",
+      "description": "Global multiplayer ranking table (server-written, readable by authenticated users)."
+    },
+    "/matches/{matchId}": {
+      "schema": "MatchRecord",
+      "description": "Completed match history scoped to participants (server-written)."
+    },
+    "/events/{eventId}": {
+      "schema": "TournamentEvent",
+      "description": "Live Grand Slam & Masters tournament catalog."
+    }
+  }
+}

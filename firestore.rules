@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection profiles/{uid}:
+//     Private server-managed player wallet & inventory (uid, displayName, rating, coins, xp,
+//     wins, losses, titles, bestStreak, currentStreak, acesTotal, maxServeKmh,
+//     equippedRacket, equippedOutfit, equippedCap, ownedRackets, ownedOutfits, ownedCaps,
+//     completedEvents, dailyClaims, dailyProgress, updatedAt). No PII (email/phone) stored.
+//   Collection leaderboard/{uid}:
+//     Non-PII global ranking row (uid, displayName, rating, wins, losses, titles,
+//     bestStreak, maxServeKmh, equippedRacket, equippedOutfit, updatedAt).
+//   Collection matches/{matchId}:
+//     Server-verified match record (mode, eventId, courtId, formatId, participants list,
+//     p1Uid, p2Uid, p1Name, p2Name, scoreText, winnerSide, stats map, createdAt).
+//   Collection events/{eventId}:
+//     Read-only Grand Slam & Masters tournament event catalog.
+//
+// Access Matrix:
+//   profiles/{uid}:    get: owner only (request.auth.uid == uid); list: denied; write: server only (Admin SDK).
+//   leaderboard/{uid}: get, list: any signed-in user (no PII); write: server only (Admin SDK).
+//   matches/{matchId}: get, list: participant only (request.auth.uid in resource.data.participants); write: server only (Admin SDK).
+//   events/{eventId}:  get, list: any signed-in user; write: server only (Admin SDK).
+//   All other paths:   denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    match /profiles/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /leaderboard/{uid} {
+      allow get, list: if isAuthenticated();
+      allow create, update, delete: if false;
+    }
+
+    match /matches/{matchId} {
+      allow get, list: if isAuthenticated() && (request.auth.uid in resource.data.participants);
+      allow create, update, delete: if false;
+    }
+
+    match /events/{eventId} {
+      allow get, list: if isAuthenticated();
+      allow create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
